@@ -703,12 +703,13 @@ async function docRestFs(colecao, id) {
 // e guardada no aparelho; nas próximas visitas aparece na hora.
 // =====================================================================
 const FOTOS_NA_LISTA = (() => {
+    // Ligado para todos. Só desliga se alguém abrir com ?fotos=0 (para teste).
     try {
         const q = new URLSearchParams(location.search).get('fotos');
-        if (q === '1') localStorage.setItem('favu_fotos_lista', '1');
-        if (q === '0') localStorage.removeItem('favu_fotos_lista');
-        return localStorage.getItem('favu_fotos_lista') === '1' || window.__fotosNaLista === true;
-    } catch (e) { return new URLSearchParams(location.search).get('fotos') === '1'; }
+        if (q === '0') localStorage.setItem('favu_fotos_lista', '0');
+        if (q === '1') localStorage.removeItem('favu_fotos_lista');
+        return localStorage.getItem('favu_fotos_lista') !== '0' && window.__fotosNaLista !== false;
+    } catch (e) { return new URLSearchParams(location.search).get('fotos') !== '0'; }
 })();
 if (FOTOS_NA_LISTA) document.documentElement.classList.add('fotos-na-lista');
 function imagensDoProduto(p) { return [...new Set([...(Array.isArray(p && p.imagensUrls) ? p.imagensUrls : []), p && p.imagemUrl].filter(Boolean))]; }
