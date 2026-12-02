@@ -453,6 +453,16 @@
             .menu-content .table-card td.col-qtd { min-width: 0; }
             .menu-content .table-card table .quantidade-input-group { max-width: 100%; }
         }
+        /* 2026-12-02: campo de quantidade igual em todo o site (cardápio e resumo do pedido) */
+        html body #popup-resumo .resumo-item-input-group { display: inline-flex !important; align-items: center !important; justify-content: center; gap: 0 !important; background: #fff; border: 1px solid rgba(29, 40, 20, .15) !important; border-radius: 999px !important; padding: 2px !important; width: auto !important; }
+        html body #popup-resumo .resumo-qtd-btn { width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0 !important; border: none !important; background: none !important; border-radius: 50%; font-size: 0 !important; line-height: 1 !important; display: flex !important; align-items: center !important; justify-content: center !important; color: var(--accent-orange, #E09F41); }
+        html body #popup-resumo .resumo-qtd-btn::before { font: 700 20px/1 Arial, Helvetica, sans-serif; display: block; }
+        html body #popup-resumo .resumo-qtd-btn:first-child::before { content: "\2212"; }
+        html body #popup-resumo .resumo-qtd-btn:last-child::before { content: "+"; }
+        html body #popup-resumo .resumo-item-input-group input[type="number"] { width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0 !important; border: none !important; background: transparent !important; font-size: 1rem !important; text-align: center !important; border-radius: 0 !important; }
+        .quantidade-input-group input[type="number"], .resumo-item-input-group input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+        .quantidade-input-group input[type="number"]::-webkit-inner-spin-button, .quantidade-input-group input[type="number"]::-webkit-outer-spin-button,
+        .resumo-item-input-group input[type="number"]::-webkit-inner-spin-button, .resumo-item-input-group input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         /* barra do pedido */
         #fixed-summary { padding: 10px 14px 10px 10px; }
         #fixed-summary .summary-content { gap: 12px; }
@@ -648,6 +658,6 @@
         </div>
     </div>
 
-    <script type="module" src="script-cardapio.js?v=20261202-cartoes-12"></script>
+    <script type="module" src="script-cardapio.js?v=20261202-cartoes-13"></script>
 </body>
 </html>
