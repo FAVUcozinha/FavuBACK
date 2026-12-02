@@ -344,7 +344,14 @@ function prepararPreviaAoVivo() {
             const abrir = ev.data.abrir || '';
             // Na prévia, o comunicado não fica na frente do que está sendo editado.
             const aviso = document.getElementById('popup-aviso');
-            if (aviso) { aviso.classList.remove('show'); aviso.style.display = 'none'; }
+            if (aviso) {
+                if (abrir === 'aviso') {
+                    const tt = document.getElementById('aviso-titulo'), tx = document.getElementById('aviso-texto');
+                    if (tt && !tt.textContent.trim()) tt.textContent = 'Título do comunicado';
+                    if (tx && !tx.textContent.trim()) tx.textContent = 'Texto do comunicado, como aparece para o cliente ao abrir o cardápio.';
+                    aviso.style.display = 'flex'; aviso.classList.add('show');
+                } else { aviso.classList.remove('show'); aviso.style.display = 'none'; }
+            }
             const menu = document.getElementById('side-menu');
             if (menu) menu.classList.toggle('active', abrir === 'menu');
             const about = document.getElementById('aboutModal');
@@ -516,7 +523,19 @@ async function carregarDadosSite(id) {
 
 // Textos do cardápio editáveis no painel (Layout > Cardápio).
 window.__textosCardapio = { tituloResumo: 'RESUMO DO PEDIDO', botaoFazerPedido: 'FAZER PEDIDO', tituloInfo: 'INFORMAÇÕES DO PEDIDO', botaoConfirmar: 'CONFIRMAR PEDIDO', saudacaoWhatsapp: 'Olá, Favu!\nGostaria de encomendar os itens abaixo:',
-    tituloCupom: '', phCupom: '', botaoAplicar: '', rotuloNome: '', phNome: '', rotuloTelefone: '', phTelefone: '', rotuloData: '', rotuloPagamento: '', rotuloObs: '', phObs: '', botaoEditar: '', botaoAdicionar: '' };
+    tituloCupom: '', phCupom: '', botaoAplicar: '', rotuloNome: '', phNome: '', rotuloTelefone: '', phTelefone: '', rotuloData: '', rotuloHorario: '', rotuloPagamento: '', rotuloObs: '', phObs: '', botaoEditar: '', botaoAdicionar: '',
+    // 2026-12-02: barra do carrinho e títulos das colunas (computador / celular).
+    rotuloBarraCarrinho: 'Ver pedido', cabItem: 'ITEM', cabTamanho: 'Tamanho', cabTamanhoCel: 'TAM.', cabMinimo: 'Mínimo', cabMinimoCel: 'MÍN.', cabUnidade: 'Unidade', cabUnidadeCel: 'UNID.', cabQuantidade: 'Quantidade', cabQuantidadeCel: 'QTD' };
+// Escreve os títulos das colunas com os textos do painel (tabelas já montadas e as próximas).
+function atualizarCabecalhosTabela() {
+    const T = window.__textosCardapio;
+    const txt = (el, v) => { if (el && v != null) el.textContent = v; };
+    document.querySelectorAll('.table-card th.col-item').forEach(el => txt(el, T.cabItem));
+    document.querySelectorAll('.table-card th.col-sec').forEach(el => { const m = el.dataset.tipo === 'Mínimo'; txt(el.querySelector('.th-mobile'), m ? T.cabMinimoCel : T.cabTamanhoCel); txt(el.querySelector('.th-desktop'), m ? T.cabMinimo : T.cabTamanho); });
+    document.querySelectorAll('.table-card th.col-unid').forEach(el => { txt(el.querySelector('.th-mobile'), T.cabUnidadeCel); txt(el.querySelector('.th-desktop'), T.cabUnidade); });
+    document.querySelectorAll('.table-card th.col-qtd').forEach(el => { txt(el.querySelector('.th-mobile'), T.cabQuantidadeCel); txt(el.querySelector('.th-desktop'), T.cabQuantidade); });
+    document.querySelectorAll('.cab-item-mobile').forEach(el => { const sp = el.children; const tipo = el.dataset.tipo || ''; txt(sp[0], tipo === 'Mínimo' ? T.cabMinimoCel : (tipo && tipo !== 'Nenhuma' ? T.cabTamanhoCel : '')); txt(sp[1], T.cabUnidadeCel); txt(sp[2], T.cabQuantidadeCel); });
+}
 async function aplicarSiteCardapio() {
     const tema = window.__temaAtual || {};
     const idCard = (window.__cardapioAtual && window.__cardapioAtual.id) || 'padrao';
@@ -539,6 +558,8 @@ function aplicarConteudoCardapio(cardapio, inicio) {
     texto('#popup-pedido label[for="nome"]', T.rotuloNome); dentro('#nome', T.phNome);
     texto('#popup-pedido label[for="telefone"]', T.rotuloTelefone); dentro('#telefone', T.phTelefone);
     texto('#popup-pedido label[for="data"]', T.rotuloData); texto('#popup-pedido label[for="pagamento"]', T.rotuloPagamento);
+    texto('#popup-pedido label[for="horario"]', T.rotuloHorario); texto('#summary-label', T.rotuloBarraCarrinho);
+    atualizarCabecalhosTabela();
     texto('#popup-pedido label[for="observacoes"]', T.rotuloObs); dentro('#observacoes', T.phObs);
     texto('#popup-pedido .btn-secondary[onclick*="editarPedido"]', T.botaoEditar); texto('#popup-pedido .btn-secondary[onclick*="fecharPopup"]', T.botaoAdicionar);
     if (cardapio.rodape) aplicarRodapeSite(cardapio.rodape);
@@ -1316,19 +1337,20 @@ document.addEventListener("DOMContentLoaded", async function () {
         function gerarEstruturaTabela(idTabela, nomeCat, tipoColuna) {
             let thSecundaria = '';
             if (tipoColuna && tipoColuna !== 'Nenhuma') {
-                const lblMobile = tipoColuna === 'Mínimo' ? 'MÍN.' : 'TAM.';
-                const lblDesktop = tipoColuna === 'Mínimo' ? 'Mínimo' : 'Tamanho';
-                thSecundaria = `<th class="col-sec"><span class="th-mobile">${lblMobile}</span><span class="th-desktop">${lblDesktop}</span></th>`;
+                const T = window.__textosCardapio;
+                const lblMobile = tipoColuna === 'Mínimo' ? T.cabMinimoCel : T.cabTamanhoCel;
+                const lblDesktop = tipoColuna === 'Mínimo' ? T.cabMinimo : T.cabTamanho;
+                thSecundaria = `<th class="col-sec" data-tipo="${tipoColuna}"><span class="th-mobile">${lblMobile}</span><span class="th-desktop">${lblDesktop}</span></th>`;
             }
             return `<div class="table-card" style="margin-bottom: 20px;">
                 <table id="${idTabela}">
                     <caption>${nomeCat}</caption>
                     <thead><tr>
-                        <th class="col-item">ITEM</th>
+                        <th class="col-item">${window.__textosCardapio.cabItem}</th>
                         <th class="col-icon"></th>
                         ${thSecundaria}
-                        <th class="col-unid"><span class="th-mobile">UNID.</span><span class="th-desktop">Unidade</span></th>
-                        <th class="col-qtd"><span class="th-mobile">QTD</span><span class="th-desktop">Quantidade</span></th>
+                        <th class="col-unid"><span class="th-mobile">${window.__textosCardapio.cabUnidadeCel}</span><span class="th-desktop">${window.__textosCardapio.cabUnidade}</span></th>
+                        <th class="col-qtd"><span class="th-mobile">${window.__textosCardapio.cabQuantidadeCel}</span><span class="th-desktop">${window.__textosCardapio.cabQuantidade}</span></th>
                     </tr></thead>
                     <tbody></tbody>
                 </table>
@@ -1449,8 +1471,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const comMini = FOTOS_NA_LISTA && temFoto;
             if (comMini) iconeHint = '';
-            const rotuloSecMobile = configCategoria.tipoColuna === 'Mínimo' ? 'MÍN.' : (configCategoria.tipoColuna && configCategoria.tipoColuna !== 'Nenhuma' ? 'TAM.' : '');
-            const cabecalhoMobile = `<div class="cab-item-mobile"><span>${rotuloSecMobile}</span><span>UNID.</span><span>QTD</span></div>`;
+            const T_ = window.__textosCardapio;
+            const rotuloSecMobile = configCategoria.tipoColuna === 'Mínimo' ? T_.cabMinimoCel : (configCategoria.tipoColuna && configCategoria.tipoColuna !== 'Nenhuma' ? T_.cabTamanhoCel : '');
+            const cabecalhoMobile = `<div class="cab-item-mobile" data-tipo="${configCategoria.tipoColuna || ''}"><span>${rotuloSecMobile}</span><span>${T_.cabUnidadeCel}</span><span>${T_.cabQuantidadeCel}</span></div>`;
             const celulaNomeHTML = (comMini ? `
                 <div class="item-com-mini"><div class="mini-foto" data-mini-id="${itemId}"></div><div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div></div>
             ` : `

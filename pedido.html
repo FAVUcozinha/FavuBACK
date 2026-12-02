@@ -375,7 +375,7 @@
         /* 2026-12-02: no celular cada item vira um cartão: nome, foto inteira e uma linha por tamanho. */
         .table-card { --fundo-itens: var(--card-bg, #FFF8EF); }
         @media (max-width: 600px) {
-            .menu-content .table-card { background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; overflow: visible; }
+            html body .menu-content .table-card { background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; overflow: visible; }
             .menu-content .table-card table, .menu-content .table-card tbody { display: block; width: 100%; }
             .menu-content .table-card thead { display: none; }
             .menu-content .table-card tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) 92px 112px; grid-template-areas: "nome nome icone" "sec unid qtd"; column-gap: 8px; align-items: center; background: var(--fundo-itens); padding: 4px 14px; border: none; border-top: 1px dashed rgba(224, 159, 65, .35); transition: box-shadow .2s, background .2s; }
@@ -389,7 +389,6 @@
             .menu-content .table-card td.col-icon:empty, .menu-content .table-card tr.com-foto td.col-icon { display: none !important; }
             .menu-content .table-card tr.com-foto td.col-item, .menu-content .table-card tr:not(:has(td.col-icon i)) td.col-item { grid-column: 1 / -1; }
             .menu-content .table-card td.col-sec { grid-area: sec; text-align: left; font-size: 1.05rem; line-height: 1.25; }
-            .menu-content .table-card td.col-sec[data-rotulo]::before { content: attr(data-rotulo) " "; }
             .menu-content .table-card td.col-sec .peso-mobile { font-size: .85rem; opacity: .8; margin-left: 2px; }
             .menu-content .table-card td.col-unid { grid-area: unid; text-align: center; white-space: nowrap; }
             .menu-content .table-card td.col-unid .moeda, .menu-content .table-card td.col-unid .valor { display: inline; margin: 0; }
@@ -399,15 +398,16 @@
             .menu-content .table-card .quantidade-input-group { gap: 0; background: #fff; border: 1px solid rgba(29, 40, 20, .15); border-radius: 999px; padding: 2px; width: auto; }
             .menu-content .table-card .qtd-btn-table { width: 34px; height: 34px; border-radius: 50%; font-size: 1.35rem; }
             .menu-content .table-card .quantidade-input { width: 30px; height: 34px; border: none; background: transparent; font-size: 1.05rem; }
-            .menu-content .table-card tr.tem-qtd { box-shadow: inset 4px 0 0 var(--accent-orange, #E09F41); }
-            .menu-content .table-card tr.tem-qtd.group-separator { box-shadow: inset 4px 0 0 var(--accent-orange, #E09F41), 0 8px 14px -10px rgba(29, 40, 20, .25); }
             .menu-content .table-card tr.tem-qtd .quantidade-input-group { border-color: var(--accent-orange, #E09F41); }
             .menu-content .table-card tr.tem-qtd .quantidade-input { font-weight: 700; }
             .menu-content .table-card .erro-item-unico { text-align: center; margin-top: 3px; }
             .menu-content .table-card td.col-item .item-nome-texto { font-size: 1.2rem; line-height: 1.25 !important; }
             /* tudo centralizado e no mesmo padrão: nome, foto num quadro fixo, colunas iguais */
             .menu-content .table-card tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-areas: "nome nome nome" "sec unid qtd" !important; }
+            /* ícone (i) dos itens sem foto: no canto do cartão */
+            .menu-content .table-card tbody tr { position: relative; }
             .menu-content .table-card td.col-icon { display: none !important; }
+            .menu-content .table-card tr.grupo-inicio:not(.com-foto) td.col-icon:has(i) { display: block !important; position: absolute; top: 12px; right: 14px; padding: 0 !important; font-size: 1.15rem; }
             .menu-content .table-card td.col-item { grid-column: 1 / -1; text-align: center; }
             .menu-content .table-card td.col-item .item-nome-texto { text-align: center; }
             .menu-content .item-com-mini { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
@@ -420,9 +420,33 @@
             .menu-content .table-card .quantidade-input-group { margin: 0 auto; }
             .menu-content .table-card .qtd-btn-table { width: 32px; height: 32px; }
             /* títulos das colunas em cada item */
-            .cab-item-mobile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; margin-top: 12px; padding-bottom: 6px; border-bottom: 2px solid rgba(29, 40, 20, .15); font-family: 'Basic Choice', cursive; font-size: .85rem; color: #1D2814; text-transform: uppercase; text-align: center; }
+            .cab-item-mobile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; margin-top: 22px; padding-bottom: 6px; border-bottom: 2px solid rgba(29, 40, 20, .15); font-family: 'Basic Choice', cursive; font-size: .85rem; color: #1D2814; text-transform: uppercase; text-align: center; }
         }
         @media (min-width: 601px) { .menu-content tr.tem-qtd td:not(.item-group-cell) { background: rgba(224, 159, 65, .10); } }
+        /* botão de quantidade igual no celular e no computador: − e + na mesma linha */
+        .menu-content .table-card table .quantidade-input-group { display: inline-flex !important; align-items: center !important; justify-content: center; gap: 0 !important; background: #fff; border: 1px solid rgba(29, 40, 20, .15); border-radius: 999px; padding: 2px !important; width: auto !important; margin: 0 auto; vertical-align: middle; }
+        .menu-content .table-card table .qtd-btn-table { width: 32px !important; height: 32px !important; padding: 0 !important; border-radius: 50%; font-size: 0 !important; line-height: 1 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+        .menu-content .table-card table .qtd-btn-table::before { font: 700 20px/1 Arial, Helvetica, sans-serif; display: block; }
+        .menu-content .table-card table .qtd-btn-table:first-child::before { content: "\2212"; }
+        .menu-content .table-card table .qtd-btn-table:last-child::before { content: "+"; }
+        .menu-content .table-card table input.quantidade-input { width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0 !important; border: none !important; background: transparent !important; font-size: 1rem !important; text-align: center; }
+        .menu-content .table-card table tr.tem-qtd .quantidade-input-group { border-color: var(--accent-orange, #E09F41); }
+        .menu-content .table-card table tr.tem-qtd input.quantidade-input { font-weight: 700; }
+        /* tamanho-harmonico (2026-12-02): no celular as letras acompanham a largura da tela,
+           sem ficar pequenas nem grandes demais. O nome do item fica um pouco maior que os dados. */
+        @media (max-width: 600px) {
+            .menu-content .table-card td.col-item .item-nome-texto { font-size: clamp(1.4rem, 6.4vw, 1.85rem) !important; line-height: 1.15 !important; }
+            .menu-content .cab-item-mobile { font-size: clamp(.85rem, 3.6vw, 1.05rem); }
+            .menu-content .table-card td.col-sec, .menu-content .table-card td.col-unid { font-size: clamp(1rem, 4.3vw, 1.25rem) !important; }
+            .menu-content .table-card td.col-unid .moeda, .menu-content .table-card td.col-unid .valor { font-size: inherit !important; }
+            .menu-content .table-card td.col-unid .moeda { font-size: .85em !important; }
+            .menu-content .table-card td.col-sec .peso-mobile { font-size: clamp(.8rem, 3.4vw, 1rem) !important; }
+            .menu-content .table-card table .qtd-btn-table { width: clamp(32px, 9vw, 40px) !important; height: clamp(32px, 9vw, 40px) !important; }
+            .menu-content .table-card table .qtd-btn-table::before { font-size: clamp(20px, 5.4vw, 24px); }
+            .menu-content .table-card table input.quantidade-input { width: clamp(30px, 8.5vw, 38px) !important; height: clamp(32px, 9vw, 40px) !important; font-size: clamp(1rem, 4.3vw, 1.25rem) !important; }
+            .menu-content .table-card td.col-qtd { min-width: 0; }
+            .menu-content .table-card table .quantidade-input-group { max-width: 100%; }
+        }
         /* barra do pedido */
         #fixed-summary { padding: 10px 14px 10px 10px; }
         #fixed-summary .summary-content { gap: 12px; }
@@ -618,6 +642,6 @@
         </div>
     </div>
 
-    <script type="module" src="script-cardapio.js?v=20261202-cartoes-6"></script>
+    <script type="module" src="script-cardapio.js?v=20261202-cartoes-9"></script>
 </body>
 </html>
