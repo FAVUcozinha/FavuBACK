@@ -308,7 +308,7 @@ function aplicarTemaSite(t) {
     add(t.corTituloCategorias, '.categoria-title { color: $C !important; }');
     add(t.corBotoesCategorias, '#categorias-horizontal a:not(.active-link) { background: $C !important; }');
     add(t.corTextoCategorias, '#categorias-horizontal a:not(.active-link) { color: $C !important; }');
-    add(t.corFundoItens, '.table-card { background: $C !important; }');
+    add(t.corFundoItens, '.table-card { background: $C !important; --fundo-itens: $C; }');
     add(t.corTituloItens, 'td.col-item, td.col-item .item-nome-texto { color: $C !important; }');
     add(t.corDescricoes, '.descricao, .peso-mobile { color: $C !important; }');
     add(t.corResumoPedido, '#fixed-summary { background: $C !important; }');
@@ -712,23 +712,28 @@ const FOTOS_NA_LISTA = (() => {
     } catch (e) { return new URLSearchParams(location.search).get('fotos') !== '0'; }
 })();
 if (FOTOS_NA_LISTA) document.documentElement.classList.add('fotos-na-lista');
-try { Object.keys(localStorage).forEach(k => { if (k.startsWith('favu_mini_')) localStorage.removeItem(k); }); } catch (e) {}
+try { Object.keys(localStorage).forEach(k => { if (k.startsWith('favu_mini_') || k.startsWith('favu_mini2_')) localStorage.removeItem(k); }); } catch (e) {}
 function imagensDoProduto(p) { return [...new Set([...(Array.isArray(p && p.imagensUrls) ? p.imagensUrls : []), p && p.imagemUrl].filter(Boolean))]; }
-function chaveMiniFoto(id) { const p = bancoDeProdutos[id] || {}; return 'favu_mini2_' + id + '_' + (Number(p.temFoto) || 0); }
-function reduzirFoto(src, lado = 360) {
+function chaveMiniFoto(id) { const p = bancoDeProdutos[id] || {}; return 'favu_mini3_' + id + '_' + (Number(p.temFoto) || 0); }
+function reduzirFoto(src, lado = 480) {
+    // Reduz sem cortar: o lado maior fica com "lado" pixels e a proporção é mantida.
     return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
             try {
-                const s = Math.min(img.naturalWidth, img.naturalHeight);
-                const c = document.createElement('canvas'); c.width = c.height = lado;
-                c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, lado, lado);
+                const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, lado / Math.max(w, h));
+                const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
                 resolve(c.toDataURL('image/jpeg', 0.72));
             } catch (e) { resolve(src); }
         };
         img.onerror = () => resolve('');
         img.src = src;
     });
+}
+function mostrarMiniFoto(el, src) {
+    el.style.backgroundImage = `url("${src}")`; el.classList.add('pronta');
+    const im = new Image(); im.onload = () => { if (im.naturalWidth && im.naturalHeight) el.style.setProperty('--ar', im.naturalWidth + ' / ' + im.naturalHeight); }; im.src = src;
 }
 async function obterMiniFoto(id) {
     const chave = chaveMiniFoto(id);
@@ -752,7 +757,7 @@ function proximaMini() {
     while (ativasMini < 3 && filaMini.length) {
         const el = filaMini.shift(); ativasMini++;
         obterMiniFoto(el.dataset.miniId).then(src => {
-            if (src) { el.style.backgroundImage = `url("${src}")`; el.classList.add('pronta'); } else el.classList.add('sem-foto');
+            if (src) mostrarMiniFoto(el, src); else el.classList.add('sem-foto');
         }).catch(() => el.classList.add('sem-foto')).finally(() => { ativasMini--; proximaMini(); });
     }
 }
@@ -761,7 +766,7 @@ window.observarMiniFotos = function() {
     const caixas = document.querySelectorAll('.mini-foto[data-mini-id]:not([data-vista])');
     if (!caixas.length) return;
     // Mostra na hora as que já estão guardadas no aparelho.
-    caixas.forEach(el => { try { const c = localStorage.getItem(chaveMiniFoto(el.dataset.miniId)); if (c) { el.style.backgroundImage = `url("${c}")`; el.classList.add('pronta'); el.dataset.vista = '1'; } } catch (e) {} });
+    caixas.forEach(el => { try { const c = localStorage.getItem(chaveMiniFoto(el.dataset.miniId)); if (c) { mostrarMiniFoto(el, c); el.dataset.vista = '1'; } } catch (e) {} });
     const resto = [...caixas].filter(el => !el.dataset.vista);
     if (!('IntersectionObserver' in window)) { resto.forEach(el => { el.dataset.vista = '1'; filaMini.push(el); }); proximaMini(); return; }
     if (!observadorMini) observadorMini = new IntersectionObserver(ents => ents.forEach(en => {
@@ -1444,11 +1449,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const comMini = FOTOS_NA_LISTA && temFoto;
             if (comMini) iconeHint = '';
-            const celulaNomeHTML = comMini ? `
+            const rotuloSecMobile = configCategoria.tipoColuna === 'Mínimo' ? 'MÍN.' : (configCategoria.tipoColuna && configCategoria.tipoColuna !== 'Nenhuma' ? 'TAM.' : '');
+            const cabecalhoMobile = `<div class="cab-item-mobile"><span>${rotuloSecMobile}</span><span>UNID.</span><span>QTD</span></div>`;
+            const celulaNomeHTML = (comMini ? `
                 <div class="item-com-mini"><div class="mini-foto" data-mini-id="${itemId}"></div><div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div></div>
             ` : `
                 <div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div>
-            `;
+            `) + cabecalhoMobile;
             
             let tdSecundaria = '';
             if (configCategoria.tipoColuna && configCategoria.tipoColuna !== 'Nenhuma') {
@@ -1456,7 +1463,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 if (typeof exibicaoColuna2 === 'string' && exibicaoColuna2.includes(' (')) {
                     exibicaoColuna2 = exibicaoColuna2.replace(' (', ' <span class="peso-mobile">(') + '</span>';
                 }
-                tdSecundaria = `<td class="col-sec">${exibicaoColuna2}</td>`;
+                tdSecundaria = `<td class="col-sec"${configCategoria.tipoColuna === 'Mínimo' ? ' data-rotulo="Mín."' : ''}>${exibicaoColuna2}</td>`;
             }
 
             const celulasRestantesHTML = `${tdSecundaria}<td class="col-unid"><span class="moeda">R$</span> <span class="valor">${precoFormatado}</span></td><td class="col-qtd"><div class="quantidade-container">${inputHtml}${erroHtml}</div></td>`;
@@ -1464,6 +1471,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (agruparPorNome) {
                 if (chaveAgrupamento !== chaveAtual) {
                     chaveAtual = chaveAgrupamento; const rows = contagemNomes[chaveAgrupamento];
+                    tr.classList.add('grupo-inicio'); if (comMini) tr.classList.add('com-foto');
                     tr.innerHTML = `
                         <td rowspan="${rows}" class="item-group-cell col-item ${cssClickable}" ${inlineClickable}>
                             ${celulaNomeHTML}
@@ -1489,7 +1497,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </td>
                     ${celulasRestantesHTML}
                 `; 
-                tr.classList.add('group-separator');
+                tr.classList.add('group-separator', 'grupo-inicio'); if (comMini) tr.classList.add('com-foto');
             }
             tbodyBase.appendChild(tr);
         }
@@ -2132,6 +2140,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const resumoItensPopup = document.getElementById("popup-resumo-itens"); const resumoTotalPopup = document.getElementById("popup-resumo-total");
         const fixedSummary = document.getElementById("fixed-summary"); const btnContainer = document.getElementById("fazer-pedido-button-container");
         if (!resumoItensPopup) return; resumoItensPopup.innerHTML = ''; 
+        document.querySelectorAll('.quantidade-input').forEach(i => { const tr = i.closest('tr'); if (tr) tr.classList.toggle('tem-qtd', (parseInt(i.value) || 0) > 0); });
         const gruposResumo = {}; const totaisPorGrupo = {};
         
         let temErroMinimo = false;
@@ -2262,7 +2271,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         } else {
             resumoTotalPopup.style.display = ''; fixedSummary.style.display = 'flex';
             document.getElementById("summary-total").textContent = `R$ ${totalLiquido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-            document.getElementById("summary-item-count").textContent = ` / ${totalItens} itens`;
+            document.getElementById("summary-item-count").textContent = `${totalItens} ${totalItens === 1 ? 'item' : 'itens'}`;
+            const selo = document.getElementById("summary-badge");
+            if (selo && selo.textContent !== String(totalItens)) { selo.textContent = totalItens; fixedSummary.classList.remove('pulsar'); void fixedSummary.offsetWidth; fixedSummary.classList.add('pulsar'); }
             
             resumoTotalPopup.innerHTML = `TOTAL: R$ ${totalLiquido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
             
