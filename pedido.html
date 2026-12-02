@@ -361,13 +361,17 @@
     })();
     </script>
     <style id="fotos-na-lista">
-        /* 2026-12-02 (teste): miniatura da foto ao lado do nome do item (?fotos=1). */
-        .item-com-mini { display: flex; align-items: center; gap: 10px; text-align: left; }
-        .mini-foto { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 12px; background: #efe6d6 center / cover no-repeat; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        /* 2026-12-02: foto do item na lista. Computador: ao lado do nome. Celular: nome em cima, foto embaixo. */
+        .item-com-mini { display: flex; align-items: center; gap: 14px; text-align: left; }
+        .mini-foto { width: 88px; height: 88px; flex: 0 0 88px; border-radius: 14px; background: #efe6d6 center / cover no-repeat; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
         .mini-foto:not(.pronta):not(.sem-foto) { background-image: linear-gradient(90deg, #efe6d6 0%, #f8f2e8 50%, #efe6d6 100%) !important; background-size: 200% 100% !important; animation: miniCarregando 1.1s linear infinite; }
         .mini-foto.sem-foto { display: none; }
         @keyframes miniCarregando { to { background-position: -200% 0; } }
-        @media (max-width: 600px) { .mini-foto { width: 46px; height: 46px; flex-basis: 46px; border-radius: 10px; } .item-com-mini { gap: 8px; } }
+        @media (max-width: 600px) {
+            .item-com-mini { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .item-com-mini .item-nome-texto { order: 1; }
+            .item-com-mini .mini-foto { order: 2; width: 100%; max-width: 220px; height: auto; aspect-ratio: 4 / 3; flex: none; border-radius: 12px; }
+        }
     </style>
 </head>
 <body>
@@ -551,6 +555,6 @@
         </div>
     </div>
 
-    <script type="module" src="script-cardapio.js?v=20261202-fotos-1"></script>
+    <script type="module" src="script-cardapio.js?v=20261202-fotos-2"></script>
 </body>
 </html>

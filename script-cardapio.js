@@ -712,9 +712,10 @@ const FOTOS_NA_LISTA = (() => {
     } catch (e) { return new URLSearchParams(location.search).get('fotos') !== '0'; }
 })();
 if (FOTOS_NA_LISTA) document.documentElement.classList.add('fotos-na-lista');
+try { Object.keys(localStorage).forEach(k => { if (k.startsWith('favu_mini_')) localStorage.removeItem(k); }); } catch (e) {}
 function imagensDoProduto(p) { return [...new Set([...(Array.isArray(p && p.imagensUrls) ? p.imagensUrls : []), p && p.imagemUrl].filter(Boolean))]; }
-function chaveMiniFoto(id) { const p = bancoDeProdutos[id] || {}; return 'favu_mini_' + id + '_' + (Number(p.temFoto) || 0); }
-function reduzirFoto(src, lado = 160) {
+function chaveMiniFoto(id) { const p = bancoDeProdutos[id] || {}; return 'favu_mini2_' + id + '_' + (Number(p.temFoto) || 0); }
+function reduzirFoto(src, lado = 360) {
     return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
@@ -722,7 +723,7 @@ function reduzirFoto(src, lado = 160) {
                 const s = Math.min(img.naturalWidth, img.naturalHeight);
                 const c = document.createElement('canvas'); c.width = c.height = lado;
                 c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, lado, lado);
-                resolve(c.toDataURL('image/jpeg', 0.74));
+                resolve(c.toDataURL('image/jpeg', 0.72));
             } catch (e) { resolve(src); }
         };
         img.onerror = () => resolve('');
