@@ -429,7 +429,7 @@
         #summary-button { position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .16); align-items: center; justify-content: center; font-size: 1.25rem; }
         #summary-badge { position: absolute; top: -4px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent-orange, #E09F41); color: #fff; font: 700 .78rem/22px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px rgba(0,0,0,.15); }
         #summary-label { font-family: 'Basic Choice', cursive; font-size: 1.2rem; line-height: 1.1; text-transform: uppercase; }
-        #summary-item-count { font-size: .8rem; opacity: .85; }
+        #summary-item-count { display: none !important; } /* a quantidade fica só no círculo da sacola */
         #summary-total { flex: 0 0 auto; font-family: 'Basic Choice', cursive; font-size: 1.35rem; white-space: nowrap; }
         #fixed-summary.pulsar { animation: pulsarBarra .35s ease; }
         @keyframes pulsarBarra { 50% { transform: scale(1.04); } }
@@ -618,6 +618,6 @@
         </div>
     </div>
 
-    <script type="module" src="script-cardapio.js?v=20261202-cartoes-5"></script>
+    <script type="module" src="script-cardapio.js?v=20261202-cartoes-6"></script>
 </body>
 </html>
