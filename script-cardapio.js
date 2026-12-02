@@ -1474,10 +1474,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             const T_ = window.__textosCardapio;
             const rotuloSecMobile = configCategoria.tipoColuna === 'Mínimo' ? T_.cabMinimoCel : (configCategoria.tipoColuna && configCategoria.tipoColuna !== 'Nenhuma' ? T_.cabTamanhoCel : '');
             const cabecalhoMobile = `<div class="cab-item-mobile" data-tipo="${configCategoria.tipoColuna || ''}"><span>${rotuloSecMobile}</span><span>${T_.cabUnidadeCel}</span><span>${T_.cabQuantidadeCel}</span></div>`;
+            // 2026-12-02: a descrição aparece no próprio item (depois da foto), no lugar do ícone (i).
+            const descricaoListaHTML = temDescPopup ? `<div class="item-descricao-lista">${window.formatText(textoDescricaoItem)}</div>` : '';
+            if (temDescPopup) iconeHint = '';
             const celulaNomeHTML = (comMini ? `
-                <div class="item-com-mini"><div class="mini-foto" data-mini-id="${itemId}"></div><div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div></div>
+                <div class="item-com-mini"><div class="mini-foto" data-mini-id="${itemId}"></div><div class="item-textos"><div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div>${descricaoListaHTML}</div></div>
             ` : `
-                <div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div>
+                <div class="item-nome-texto" style="line-height: 1.2;">${window.formatText(itemNameClean)}</div>${descricaoListaHTML}
             `) + cabecalhoMobile;
             
             let tdSecundaria = '';

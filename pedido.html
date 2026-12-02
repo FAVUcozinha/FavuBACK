@@ -370,6 +370,9 @@
         @keyframes miniCarregando { to { background-position: -200% 0; } }
         thead th { vertical-align: bottom; line-height: 1.2; }
         .cab-item-mobile { display: none; }
+        /* descrição do item na lista (no lugar do ícone) */
+        .item-descricao-lista { font-family: 'Segoe UI', Arial, sans-serif; font-size: .85rem; line-height: 1.4; color: #46493A; text-transform: none; margin-top: 4px; font-weight: normal; }
+        .item-textos { display: flex; flex-direction: column; min-width: 0; }
     </style>
     <style id="cardapio-cartoes">
         /* 2026-12-02: no celular cada item vira um cartão: nome, foto inteira e uma linha por tamanho. */
@@ -412,6 +415,9 @@
             .menu-content .table-card td.col-item .item-nome-texto { text-align: center; }
             .menu-content .item-com-mini { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
             .menu-content .item-com-mini .item-nome-texto { order: 1; }
+            .menu-content .item-com-mini .item-textos { display: contents; }
+            .menu-content .item-com-mini .item-descricao-lista { order: 3; }
+            .menu-content .table-card td.col-item .item-descricao-lista { text-align: center; font-size: clamp(.85rem, 3.6vw, 1rem); margin: 8px auto 0; max-width: 34em; }
             .menu-content .item-com-mini .mini-foto, .menu-content .item-com-mini .mini-foto.pronta { order: 2; width: 200px; height: 200px; max-width: 70vw; max-height: 70vw; aspect-ratio: 1 / 1; flex: none; margin: 0 auto; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
             .menu-content .item-com-mini .mini-foto.pronta { background-size: cover; background-position: center; }
             .menu-content .table-card td.col-sec, .menu-content .table-card td.col-unid, .menu-content .table-card td.col-qtd { text-align: center; font-size: 1rem; line-height: 1.25; }
@@ -642,6 +648,6 @@
         </div>
     </div>
 
-    <script type="module" src="script-cardapio.js?v=20261202-cartoes-9"></script>
+    <script type="module" src="script-cardapio.js?v=20261202-cartoes-10"></script>
 </body>
 </html>
